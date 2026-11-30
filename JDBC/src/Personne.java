@@ -16,9 +16,21 @@ public class Personne {
     }
 
     public void setId(int id){
-        if (id >= 0){
+        if (id >= -1) {
             this.id = id;
         }
+    }
+
+    public int getId(){
+        return this.id;
+    }
+
+    public String getNom(){
+        return this.nom;
+    }
+
+    public String getPrenom(){
+        return this.prenom;
     }
     public static ArrayList<Personne> findAll() throws SQLException {
         ArrayList<Personne> personne = new ArrayList<>();
@@ -62,5 +74,55 @@ public class Personne {
         return personne;
     }
 
-    
+    public static void createTable() throws SQLException {
+        String crt = "CREATE TABLE Personne ( "
+                + "ID INTEGER  AUTO_INCREMENT, " + "NOM varchar(40) NOT NULL, "
+                + "PRENOM varchar(40) NOT NULL, " + "PRIMARY KEY (ID))";
+        Statement stmt = DBConnection.getConnection().createStatement();
+        stmt.executeUpdate(crt);
+    }
+
+    public static void deleteTable() throws SQLException{
+        String crt = "DROP TABLE Personne";
+        Statement stmt = DBConnection.getConnection().createStatement();
+        stmt.executeUpdate(crt);
+    }
+
+    public static void delete(Personne p) throws SQLException {
+        String rq = "DELETE FROM Personne WHERE id = ?";
+        PreparedStatement smt = DBConnection.getConnection().prepareStatement(rq);
+        smt.setInt(1, p.getId());
+        smt.executeQuery();
+        p.setId(-1);
+    }
+
+    public static void save(Personne p) throws SQLException {
+        if (p.getId() == -1){
+            p.saveNew(p);
+        } else {
+            p.update(p);
+        }
+
+    }
+
+    private void saveNew(Personne p) throws SQLException{
+        String rq = "INSERT INTO Personne (nom, prenom) VALUES (?, ?)";
+        PreparedStatement prep = DBConnection.getConnection().prepareStatement(rq, Statement.RETURN_GENERATED_KEYS);
+        prep.setString(1, p.getNom());
+        prep.setString(2, p.getPrenom());
+        prep.executeUpdate();
+        ResultSet rs = prep.getGeneratedKeys();
+        int autoInc = -1;
+        if (rs.next()) {
+            autoInc = rs.getInt(1);
+        }
+        p.setId(autoInc);
+    }
+
+    public void update(Personne p) throws SQLException{
+        String rq = "UPDATE Personne SET nom = ? AND prenom = ?";
+        PreparedStatement smt = DBConnection.getConnection().prepareStatement(rq);
+        smt.setString(1, p.getNom());
+        smt.setString(2, p.getPrenom());
+    }
 }
