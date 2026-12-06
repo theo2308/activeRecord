@@ -92,7 +92,7 @@ public class Personne {
         String rq = "DELETE FROM Personne WHERE id = ?";
         PreparedStatement smt = DBConnection.getConnection().prepareStatement(rq);
         smt.setInt(1, p.getId());
-        smt.executeQuery();
+        smt.executeUpdate();
         p.setId(-1);
     }
 
