@@ -7,8 +7,7 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class TestFilm {
     Personne p1, p2;
@@ -19,7 +18,7 @@ public class TestFilm {
         Personne.createTable();
         Film.createTable();
 
-        p1 = new Personne("Sielberg", "Steven");
+        p1 = new Personne("Spielberg", "Steven");
         p2 = new Personne("Scott", "Ridley");
 
         Personne.save(p1);
@@ -39,23 +38,46 @@ public class TestFilm {
     }
 
     @Test
-    public void testFilm() throws SQLException {
-        assertNotEquals(-1, p1.getId());
-        assertNotEquals(-1, p2.getId());
+    public void testSave() throws SQLException {
+        assertNotEquals(-1, f1.getId());
+        assertNotEquals(-1, f2.getId());
 
-        assertEquals(1, Personne.findByName("Spielberg").size());
-        assertEquals(1, Personne.findByName("Scott").size());
-
-        Film fi1 = Film.findById(f1.getId());
-        Film fi2 = Film.findById(f2.getId());
-
-        assertEquals("Jurassic Park", fi1.getTitre());
-        assertEquals("Alien", fi2.getTitre());
-
-        assertEquals("Spielberg", fi1.getRealisateur().getNom());
-        assertEquals("Scott", fi2.getRealisateur().getNom());
-
-        assertEquals("Steven", fi1.getRealisateur().getPrenom());
-        assertEquals("Ridley", fi2.getRealisateur().getPrenom());
+        assertNotNull(Film.findById(f1.getId()));
+        assertNotNull(Film.findById(f2.getId()));
     }
+
+    @Test
+    public void testFindById() throws SQLException {
+        Film film1 = Film.findById(f1.getId());
+        Film film2 = Film.findById(f2.getId());
+
+        assertNotNull(film1);
+        assertNotNull(film2);
+
+        assertEquals("Jurassic Park", film1.getTitre());
+        assertEquals("Alien", film2.getTitre());
+    }
+
+    @Test
+    public void testGetRealisateur() throws SQLException {
+        Film film1 = Film.findById(f1.getId());
+        Film film2 = Film.findById(f2.getId());
+
+        assertEquals("Spielberg", film1.getRealisateur().getNom());
+        assertEquals("Scott", film2.getRealisateur().getNom());
+
+        assertEquals("Steven", film1.getRealisateur().getPrenom());
+        assertEquals("Ridley", film2.getRealisateur().getPrenom());
+    }
+
+    @Test
+    public void testDelete() throws SQLException {
+        Film.delete(f1);
+
+        assertEquals(-1, f1.getId());
+        assertNull(Film.findById(f1.getId()));
+        assertNotNull(Film.findById(f2.getId()));
+    }
+
+
 }
