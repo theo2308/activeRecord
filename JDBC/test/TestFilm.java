@@ -1,5 +1,6 @@
 import activeRecord.Film;
 import activeRecord.Personne;
+import activeRecord.RealisateurAbsentException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -78,5 +79,18 @@ public class TestFilm {
         assertNotNull(Film.findById(f2.getId()));
     }
 
+    @Test
+    public void testFilmAvecPersonneInexistante() {
+
+        Personne p3 = new Personne("Nolan", "Christopher");
+
+        Film film = new Film("Inception", p3);
+
+        assertThrows(RealisateurAbsentException.class, () -> {
+            film.save();
+        });
+
+        assertEquals(-1, film.getId());
+    }
 
 }

@@ -71,17 +71,19 @@ public class Film {
         return Personne.findById(this.id_rea);
     }
 
-    public void delete() throws SQLException{
+    public void delete() throws SQLException {
         String del = "DELETE FROM Film WHERE id = ?";
-
         PreparedStatement ps = DBConnection.getConnection().prepareStatement(del);
         ps.setInt(1, this.id);
         ps.executeUpdate();
+        this.id = -1;
     }
 
-    public void save() throws SQLException, RealisateurAbsentException{
-
-        if (this.id == -1){
+    public void save() throws SQLException, RealisateurAbsentException {
+        if (Personne.findById(this.id_rea) == null) {
+            throw new RealisateurAbsentException("Erreur");
+        }
+        if (this.id == -1) {
             this.saveNew();
         } else {
             this.update();
