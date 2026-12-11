@@ -55,7 +55,7 @@ public class Film {
     }
 
     public static Film findById(int id) throws SQLException {
-        String rq = "SELECT titre, id_rea FROM Film " +
+        String rq = "SELECT titre, id_real FROM Film " +
                     "WHERE id = ?";
         PreparedStatement ps = DBConnection.getConnection().prepareStatement(rq);
         ps.setInt(1, id);
