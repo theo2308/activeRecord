@@ -83,9 +83,9 @@ public class Personne {
     }
 
     public static void deleteTable() throws SQLException{
-        String crt = "DROP TABLE Personne";
+        String dlt = "DROP TABLE Personne";
         Statement stmt = DBConnection.getConnection().createStatement();
-        stmt.executeUpdate(crt);
+        stmt.executeUpdate(dlt);
     }
 
     public static void delete(Personne p) throws SQLException {

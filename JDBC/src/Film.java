@@ -1,6 +1,7 @@
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 public class Film {
 
@@ -18,6 +19,23 @@ public class Film {
         this.id_real = id_r;
         this.titre = t;
     }
+
+    public static void createTable() throws SQLException {
+        String crt = "CREATE TABLE Film ( "
+                + "ID INTEGER NOT NULL, "
+                + "TITRE varchar(40) NOT NULL, "
+                + "ID_REA INTEGER DEFAULT NULL, "
+                + "PRIMARY KEY (ID))";
+        Statement stmt = DBConnection.getConnection().createStatement();
+        stmt.executeUpdate(crt);
+    }
+
+    public static void deleteTable() throws SQLException{
+        String dlt = "DROP TABLE Film";
+        Statement stmt = DBConnection.getConnection().createStatement();
+        stmt.executeUpdate(dlt);
+    }
+
     public static Film findById(int id) throws SQLException {
         String rq = "SELECT titre, id_rea FROM Film " +
                     "WHERE id = ?";
