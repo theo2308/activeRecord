@@ -1,3 +1,5 @@
+package activeRecord;
+
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -7,17 +9,17 @@ import java.util.ArrayList;
 public class Film {
 
     private String titre;
-    private int id, id_real;
+    private int id, id_rea;
 
     public Film(String t, Personne p){
         this.titre = t;
         this.id = -1;
-        this.id_real = p.getId();
+        this.id_rea = p.getId();
     }
 
     private Film(int id, int id_r, String t){
         this.id = id;
-        this.id_real = id_r;
+        this.id_rea = id_r;
         this.titre = t;
     }
 
@@ -30,7 +32,7 @@ public class Film {
     }
 
     public int getIdReal(){
-        return this.id_real;
+        return this.id_rea;
     }
 
     public void setId(int id){
@@ -38,9 +40,9 @@ public class Film {
     }
     public static void createTable() throws SQLException {
         String crt = "CREATE TABLE Film ( "
-                + "ID INTEGER NOT NULL, "
+                + "ID INTEGER AUTO_INCREMENT NOT NULL, "
                 + "TITRE varchar(40) NOT NULL, "
-                + "ID_REAL INTEGER DEFAULT NULL, "
+                + "ID_REA INTEGER DEFAULT NULL, "
                 + "PRIMARY KEY (ID))";
         Statement stmt = DBConnection.getConnection().createStatement();
         stmt.executeUpdate(crt);
@@ -53,7 +55,7 @@ public class Film {
     }
 
     public static Film findById(int id) throws SQLException {
-        String rq = "SELECT titre, id_real FROM Film " +
+        String rq = "SELECT titre, id_rea FROM Film " +
                     "WHERE id = ?";
         PreparedStatement ps = DBConnection.getConnection().prepareStatement(rq);
         ps.setInt(1, id);
@@ -66,60 +68,69 @@ public class Film {
     }
 
     public Personne getRealisateur() throws SQLException {
-        return Personne.findById(this.id_real);
+        return Personne.findById(this.id_rea);
     }
 
-    public static void delete(Film f) throws SQLException{
+    public void delete() throws SQLException{
         String del = "DELETE FROM Film WHERE id = ?";
 
         PreparedStatement ps = DBConnection.getConnection().prepareStatement(del);
-        ps.setInt(1, f.getId());
+        ps.setInt(1, this.id);
         ps.executeUpdate();
     }
 
-    public static void save(Film f) throws SQLException, RealisateurAbsentException{
+    public void save() throws SQLException, RealisateurAbsentException{
 
-        if (f.getId() == -1){
-            f.saveNew(f);
+        if (this.id == -1){
+            this.saveNew();
         } else {
-            f.update(f);
+            this.update();
         }
     }
 
-    private void saveNew(Film f) throws SQLException{
-        String sv = "INSERT INTO Film (titre, id_real) VALUES (?, ?)";
+    public void setTitre(String titre) {
+        this.titre = titre;
+    }
 
-        PreparedStatement ps = DBConnection.getConnection().prepareStatement(sv);
-        ps.setString(1, f.getTitre());
-        ps.setInt(2, f.getIdReal());
+    public void setIdRea(int id_rea) {
+        this.id_rea = id_rea;
+    }
+
+    private void saveNew() throws SQLException{
+        String sv = "INSERT INTO Film (titre, id_rea) VALUES (?, ?)";
+
+        PreparedStatement ps = DBConnection.getConnection().prepareStatement(sv, Statement.RETURN_GENERATED_KEYS);
+        ps.setString(1, this.titre);
+        ps.setInt(2, this.id_rea);
         ps.executeUpdate();
         ResultSet rs = ps.getGeneratedKeys();
         int autoInc = -1;
         if (rs.next()) {
             autoInc = rs.getInt(1);
         }
-        f.setId(autoInc);
+        this.id = autoInc;
     }
 
-    public void update(Film f) throws SQLException{
-        String sv = "UPDATE Film SET titre = ? AND id_real = ?";
+    public void update() throws SQLException{
+        String sv = "UPDATE Film SET titre = ?, id_rea = ? WHERE id = ? ";
         PreparedStatement ps = DBConnection.getConnection().prepareStatement(sv);
-        ps.setString(1, f.getTitre());
-        ps.setInt(2, f.getIdReal());
+        ps.setString(1, this.titre);
+        ps.setInt(2, this.id_rea);
+        ps.setInt(3, this.id);
         ps.executeUpdate();
     }
 
 
     public static ArrayList<Film> findByRealisateur(Personne p) throws SQLException{
-        int id_real = p.getId();
-        String rq = "SELECT * from Film WHERE id_real = ?";
+        int id_rea = p.getId();
+        String rq = "SELECT * from Film WHERE id_rea = ?";
         PreparedStatement ps = DBConnection.getConnection().prepareStatement(rq);
-        ps.setInt(1, id_real);
+        ps.setInt(1, id_rea);
         ResultSet rs = ps.executeQuery();
         Film f;
         ArrayList<Film> liste = new ArrayList<>();
         while (rs.next()){
-            f = new Film(rs.getInt("id"), id_real, rs.getString("titre"));
+            f = new Film(rs.getInt("id"), id_rea, rs.getString("titre"));
             liste.add(f);
         }
         return liste;

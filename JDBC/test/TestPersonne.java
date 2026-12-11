@@ -1,8 +1,8 @@
+import activeRecord.Personne;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.sql.Connection;
 import java.sql.SQLException;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -18,8 +18,8 @@ public class TestPersonne {
         p1 = new Personne("Lepage", "Thomas");
         p2 = new Personne("Deflou", "Maxime");
 
-        Personne.save(p1);
-        Personne.save(p2);
+        p1.save();
+        p2.save();
     }
 
     @AfterEach
@@ -30,7 +30,7 @@ public class TestPersonne {
     @Test
     public void testSave()throws SQLException{
         Personne p3 = new Personne("Mathiot", "Theo");
-        Personne.save(p3);
+        p3.save();
 
         assertNotEquals(-1, p3.getId());
 
@@ -41,7 +41,7 @@ public class TestPersonne {
 
     @Test
     public void testDelete()throws SQLException{
-        Personne.delete(p1);
+       p1.delete();
 
         assertEquals(-1, p1.getId());
         assertNull(Personne.findById(p1.getId()));
