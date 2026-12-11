@@ -1,12 +1,10 @@
+import activeRecord.Film;
 import activeRecord.Personne;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.sql.Statement;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -22,14 +20,14 @@ public class TestFilm {
         p1 = new Personne("Spielberg", "Steven");
         p2 = new Personne("Scott", "Ridley");
 
-        Personne.save(p1);
-        Personne.save(p2);
+        p1.save();
+        p2.save();
 
         f1 = new Film("Jurassic Park", p1);
         f2 = new Film("Alien", p2);
 
-        Film.save(f1);
-        Film.save(f2);
+        f1.save();
+        f2.save();
     }
 
     @AfterEach
@@ -73,7 +71,7 @@ public class TestFilm {
 
     @Test
     public void testDelete() throws SQLException {
-        Film.delete(f1);
+        f1.delete();
 
         assertEquals(-1, f1.getId());
         assertNull(Film.findById(f1.getId()));

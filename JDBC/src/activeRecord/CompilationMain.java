@@ -10,8 +10,6 @@ public class CompilationMain {
 
     public static void main(String[] args) throws SQLException, RealisateurAbsentException {
         ///////////////// test personne
-        Personne.deleteTable();
-        Film.deleteTable();
         //creation de la table Personne
         Personne.createTable();
 
