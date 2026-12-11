@@ -52,4 +52,12 @@ public class Film {
     public Personne getRealisateur() throws SQLException {
         return Personne.findById(this.id_real);
     }
+
+    public int getId() {
+        return id;
+    }
+
+    public String getTitre() {
+        return titre;
+    }
 }
